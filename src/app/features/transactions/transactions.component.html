@@ -1,0 +1,137 @@
+<app-navbar></app-navbar>
+
+<div class="container">
+  <div class="page-header">
+    <h1>📈 Transaction History</h1>
+    <p>View and manage all transactions</p>
+  </div>
+
+  <div *ngIf="isLoading" class="spinner"></div>
+
+  <div *ngIf="!isLoading">
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-icon">📊</span>
+        <div class="stat-content">
+          <span class="stat-label">Total Transactions</span>
+          <span class="stat-value">{{ stats.totalTransactions }}</span>
+        </div>
+      </div>
+      <div class="stat-card stat-success">
+        <span class="stat-icon">⬇️</span>
+        <div class="stat-content">
+          <span class="stat-label">Total Deposits</span>
+          <span class="stat-value">{{ formatCurrency(stats.totalDeposits) }}</span>
+        </div>
+      </div>
+      <div class="stat-card stat-danger">
+        <span class="stat-icon">⬆️</span>
+        <div class="stat-content">
+          <span class="stat-label">Total Withdrawals</span>
+          <span class="stat-value">{{ formatCurrency(stats.totalWithdrawals) }}</span>
+        </div>
+      </div>
+      <div class="stat-card stat-warning">
+        <span class="stat-icon">⏳</span>
+        <div class="stat-content">
+          <span class="stat-label">Pending</span>
+          <span class="stat-value">{{ stats.pendingCount }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card">
+      <div class="filters-grid">
+        <div class="form-group">
+          <label for="typeFilter">Transaction Type</label>
+          <select id="typeFilter" class="form-control" [value]="selectedType" (change)="onTypeChange($event)">
+            <option value="ALL">All Types</option>
+            <option value="DEPOSIT">Deposit</option>
+            <option value="WITHDRAWAL">Withdrawal</option>
+            <option value="TRANSFER">Transfer</option>
+            <option value="PAYMENT">Payment</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="statusFilter">Status</label>
+          <select id="statusFilter" class="form-control" [value]="selectedStatus" (change)="onStatusChange($event)">
+            <option value="ALL">All Status</option>
+            <option value="COMPLETED">Completed</option>
+            <option value="PENDING">Pending</option>
+            <option value="FAILED">Failed</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transactions Table -->
+    <div class="card">
+      <div class="card-header">
+        💳 Transaction List ({{ filteredTransactions.length }})
+      </div>
+      
+      <div *ngIf="filteredTransactions.length === 0" class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h3>No Transactions Found</h3>
+        <p>No transactions match your current filters.</p>
+      </div>
+
+      <div *ngIf="filteredTransactions.length > 0" class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Date & Time</th>
+              <th>Type</th>
+              <th>Description</th>
+              <th>Reference</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th *ngIf="isAdmin">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let transaction of filteredTransactions">
+              <td>{{ formatDate(transaction.timestamp) }}</td>
+              <td>
+                <strong>{{ getTransactionIcon(transaction.type) }} {{ transaction.type }}</strong>
+              </td>
+              <td>
+                {{ transaction.description }}
+                <div *ngIf="transaction.fromAccount && transaction.toAccount" class="transaction-details">
+                  <small>From: {{ transaction.fromAccount }}</small><br>
+                  <small>To: {{ transaction.toAccount }}</small>
+                </div>
+              </td>
+              <td><code>{{ transaction.reference }}</code></td>
+              <td>
+                <strong [class.amount-positive]="transaction.type === 'DEPOSIT'" 
+                        [class.amount-negative]="isNegativeTransaction(transaction.type)">
+                  {{ transaction.type === 'DEPOSIT' ? '+' : '-' }}{{ formatCurrency(transaction.amount) }}
+                </strong>
+              </td>
+              <td>
+                <span class="badge" [ngClass]="getStatusBadgeClass(transaction.status)">
+                  {{ transaction.status }}
+                </span>
+              </td>
+              <td *ngIf="isAdmin">
+                <div *ngIf="transaction.status === 'PENDING'" class="action-buttons">
+                  <button class="btn-small btn-success" (click)="approveTransaction(transaction.id)" title="Approve">
+                    ✓
+                  </button>
+                  <button class="btn-small btn-danger" (click)="rejectTransaction(transaction.id)" title="Reject">
+                    ✗
+                  </button>
+                </div>
+                <span *ngIf="transaction.status !== 'PENDING'">-</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

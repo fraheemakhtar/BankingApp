@@ -1,0 +1,102 @@
+<app-navbar></app-navbar>
+
+<div class="container">
+  <div class="page-header">
+    <h1>💰 Account Management</h1>
+    <p>Manage and view all your accounts</p>
+  </div>
+
+  <div *ngIf="isLoading" class="spinner"></div>
+
+  <div *ngIf="!isLoading">
+    <!-- Summary Card -->
+    <div class="card summary-card">
+      <div class="summary-grid">
+        <div class="summary-item">
+          <span class="summary-label">Total Accounts</span>
+          <span class="summary-value">{{ accounts.length }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Active Accounts</span>
+          <span class="summary-value">{{ getActiveAccountsCount() }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Total Balance</span>
+          <span class="summary-value">{{ formatCurrency(getTotalBalance()) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Accounts List -->
+    <div class="accounts-grid">
+      <div *ngFor="let account of accounts" class="account-card">
+        <div class="account-card-header">
+          <div class="account-type">
+            <span class="account-icon">{{ getAccountTypeIcon(account.accountType) }}</span>
+            <div>
+              <h3>{{ account.accountType }} Account</h3>
+              <div class="account-number">
+                <span *ngIf="!isAccountNumberVisible(account.id)">
+                  {{ maskAccountNumber(account.accountNumber) }}
+                </span>
+                <span *ngIf="isAccountNumberVisible(account.id)">
+                  {{ account.accountNumber }}
+                </span>
+                <button class="btn-link" (click)="toggleAccountNumber(account.id)">
+                  {{ isAccountNumberVisible(account.id) ? '🙈 Hide' : '👁️ Show' }}
+                </button>
+              </div>
+            </div>
+          </div>
+          <span class="badge" [ngClass]="getStatusBadgeClass(account.status)">
+            {{ account.status }}
+          </span>
+        </div>
+
+        <div class="account-balance">
+          <span class="balance-label">Current Balance</span>
+          <span class="balance-value">{{ formatCurrency(account.balance) }}</span>
+        </div>
+
+        <div class="account-details">
+          <div class="detail-row">
+            <span class="detail-label">Currency:</span>
+            <span class="detail-value">{{ account.currency }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Opened:</span>
+            <span class="detail-value">{{ formatDate(account.createdAt) }}</span>
+          </div>
+          <div *ngIf="isAdmin" class="detail-row">
+            <span class="detail-label">Owner:</span>
+            <span class="detail-value">{{ account.ownerName }}</span>
+          </div>
+        </div>
+
+        <div *ngIf="isAdmin && account.status === 'ACTIVE'" class="account-actions">
+          <button class="btn btn-outline" (click)="freezeAccount(account.id)">
+            ❄️ Freeze Account
+          </button>
+        </div>
+
+        <div *ngIf="isAdmin && account.status === 'FROZEN'" class="account-actions">
+          <button class="btn btn-success" (click)="activateAccount(account.id)">
+            ✅ Activate Account
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="accounts.length === 0" class="empty-state">
+      <div class="empty-icon">📭</div>
+      <h3>No Accounts Found</h3>
+      <p>There are no accounts to display at this time.</p>
+    </div>
+
+    <!-- Security Notice -->
+    <div class="alert alert-info mt-3">
+      <strong>🔒 Security:</strong>
+      Account numbers are encrypted and masked for your protection. Click "Show" to reveal full numbers.
+    </div>
+  </div>
+</div>

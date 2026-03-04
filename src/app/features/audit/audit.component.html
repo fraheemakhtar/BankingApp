@@ -1,0 +1,191 @@
+<app-navbar></app-navbar>
+
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>🔍 Audit Log</h1>
+      <p>Monitor and review all system activities</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline" (click)="exportToJSON()">
+        📄 Export JSON
+      </button>
+      <button class="btn btn-outline" (click)="exportToCSV()">
+        📊 Export CSV
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="isLoading" class="spinner"></div>
+
+  <div *ngIf="!isLoading">
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-icon">📊</span>
+        <div class="stat-content">
+          <span class="stat-label">Total Logs</span>
+          <span class="stat-value">{{ stats.totalLogs }}</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">🔐</span>
+        <div class="stat-content">
+          <span class="stat-label">Login Attempts</span>
+          <span class="stat-value">{{ stats.loginAttempts }}</span>
+        </div>
+      </div>
+      <div class="stat-card stat-danger">
+        <span class="stat-icon">❌</span>
+        <div class="stat-content">
+          <span class="stat-label">Failed Logins</span>
+          <span class="stat-value">{{ stats.failedLogins }}</span>
+        </div>
+      </div>
+      <div class="stat-card stat-warning">
+        <span class="stat-icon">🚨</span>
+        <div class="stat-content">
+          <span class="stat-label">Security Events</span>
+          <span class="stat-value">{{ stats.securityEvents }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card filters-card">
+      <div class="card-header flex-between">
+        <span>🔎 Filters</span>
+        <button class="btn-link" (click)="clearFilters()">Clear All</button>
+      </div>
+
+      <div class="filters-grid">
+        <div class="form-group">
+          <label for="searchTerm">Search</label>
+          <input
+            type="text"
+            id="searchTerm"
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="onSearchChange()"
+            class="form-control"
+            placeholder="Search logs..."
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="actionFilter">Action</label>
+          <select
+            id="actionFilter"
+            class="form-control"
+            [value]="selectedAction"
+            (change)="onActionChange($event)"
+          >
+            <option value="ALL">All Actions</option>
+            <option *ngFor="let action of auditActions" [value]="action">
+              {{ action }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="severityFilter">Severity</label>
+          <select
+            id="severityFilter"
+            class="form-control"
+            [value]="selectedSeverity"
+            (change)="onSeverityChange($event)"
+          >
+            <option value="ALL">All Severities</option>
+            <option value="INFO">INFO</option>
+            <option value="WARNING">WARNING</option>
+            <option value="ERROR">ERROR</option>
+            <option value="CRITICAL">CRITICAL</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="userFilter">User</label>
+          <select
+            id="userFilter"
+            class="form-control"
+            [value]="selectedUser"
+            (change)="onUserChange($event)"
+          >
+            <option value="ALL">All Users</option>
+            <option *ngFor="let user of availableUsers" [value]="user.id">
+              {{ user.name }}
+            </option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Audit Logs Table -->
+    <div class="card">
+      <div class="card-header">
+        📋 Audit Entries ({{ filteredLogs.length }})
+      </div>
+
+      <div *ngIf="filteredLogs.length === 0" class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h3>No Audit Logs Found</h3>
+        <p>No logs match your current filters.</p>
+      </div>
+
+      <div *ngIf="filteredLogs.length > 0" class="table-responsive">
+        <table class="table audit-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>User</th>
+              <th>Action</th>
+              <th>Resource</th>
+              <th>Severity</th>
+              <th>IP Address</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let log of filteredLogs" [class.row-critical]="log.severity === 'CRITICAL'" [class.row-error]="log.severity === 'ERROR'">
+              <td class="timestamp-cell">
+                {{ formatDate(log.timestamp) }}
+              </td>
+              <td>
+                <div class="user-cell">
+                  <strong>{{ log.userName }}</strong>
+                  <small class="badge badge-info">{{ log.userRole }}</small>
+                </div>
+              </td>
+              <td>
+                <span class="action-cell">
+                  {{ getActionIcon(log.action) }} {{ log.action }}
+                </span>
+              </td>
+              <td>{{ log.resource }}</td>
+              <td>
+                <span class="badge" [ngClass]="getSeverityBadgeClass(log.severity)">
+                  {{ getSeverityIcon(log.severity) }} {{ log.severity }}
+                </span>
+              </td>
+              <td>
+                <code>{{ log.ipAddress }}</code>
+              </td>
+              <td>
+                <button class="btn-link" (click)="viewLogDetails(log)">
+                  View Details
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Security Notice -->
+    <div class="alert alert-warning">
+      <strong>⚠️ Compliance Notice:</strong>
+      All audit logs are immutable and stored securely. These logs are maintained for compliance with 
+      regulatory requirements (PCI DSS, SOC 2, GDPR). Unauthorized access or tampering with audit logs 
+      is strictly prohibited and will be prosecuted.
+    </div>
+  </div>
+</div>

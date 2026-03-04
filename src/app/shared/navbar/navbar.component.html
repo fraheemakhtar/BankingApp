@@ -1,0 +1,35 @@
+<nav class="navbar">
+  <div class="navbar-container">
+    <div class="navbar-brand">
+      <h2>🏦 SecureBank</h2>
+    </div>
+
+    <div class="navbar-menu" *ngIf="currentUser">
+      <a routerLink="/dashboard" routerLinkActive="active" class="nav-item">
+        📊 Dashboard
+      </a>
+      <a routerLink="/accounts" routerLinkActive="active" class="nav-item">
+        💰 Accounts
+      </a>
+      <a routerLink="/transactions" routerLinkActive="active" class="nav-item">
+        📈 Transactions
+      </a>
+      <a routerLink="/transfer" routerLinkActive="active" class="nav-item">
+        💸 Transfer
+      </a>
+      <a *ngIf="canViewAudit()" routerLink="/audit" routerLinkActive="active" class="nav-item">
+        🔍 Audit Log
+      </a>
+    </div>
+
+    <div class="navbar-user" *ngIf="currentUser">
+      <div class="user-info">
+        <span class="user-name">{{ currentUser.name }}</span>
+        <span class="badge" [ngClass]="getRoleBadgeClass()">{{ currentUser.role }}</span>
+      </div>
+      <button class="btn btn-outline logout-btn" (click)="logout()">
+        🚪 Logout
+      </button>
+    </div>
+  </div>
+</nav>

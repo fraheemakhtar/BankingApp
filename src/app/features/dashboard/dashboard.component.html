@@ -1,0 +1,165 @@
+<app-navbar></app-navbar>
+
+<div class="dashboard-container">
+  <div class="dashboard-header">
+    <div>
+      <h1>Welcome back, {{ currentUser?.name }}! 👋</h1>
+      <p class="subtitle">Here's what's happening with your accounts today.</p>
+    </div>
+  </div>
+
+  <div *ngIf="isLoading" class="spinner"></div>
+
+  <div *ngIf="!isLoading">
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card stat-card-primary">
+        <div class="stat-icon">💰</div>
+        <div class="stat-content">
+          <p class="stat-label">Total Balance</p>
+          <h3 class="stat-value">{{ formatCurrency(totalBalance) }}</h3>
+        </div>
+      </div>
+
+      <div class="stat-card stat-card-success">
+        <div class="stat-icon">📊</div>
+        <div class="stat-content">
+          <p class="stat-label">Total Accounts</p>
+          <h3 class="stat-value">{{ stats.totalAccounts }}</h3>
+        </div>
+      </div>
+
+      <div class="stat-card stat-card-info">
+        <div class="stat-icon">✅</div>
+        <div class="stat-content">
+          <p class="stat-label">Active Accounts</p>
+          <h3 class="stat-value">{{ stats.activeAccounts }}</h3>
+        </div>
+      </div>
+
+      <div class="stat-card stat-card-warning">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-content">
+          <p class="stat-label">Pending Transactions</p>
+          <h3 class="stat-value">{{ stats.pendingTransactions }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card">
+      <div class="card-header">⚡ Quick Actions</div>
+      <div class="quick-actions-grid">
+        <button class="action-button" (click)="navigateTo('/accounts')">
+          <span class="action-icon">💳</span>
+          <span class="action-text">View Accounts</span>
+        </button>
+        <button class="action-button" (click)="navigateTo('/transfer')">
+          <span class="action-icon">💸</span>
+          <span class="action-text">Transfer Funds</span>
+        </button>
+        <button class="action-button" (click)="navigateTo('/transactions')">
+          <span class="action-icon">📈</span>
+          <span class="action-text">Transactions</span>
+        </button>
+        <button *ngIf="isAdminOrManager()" class="action-button" (click)="navigateTo('/audit')">
+          <span class="action-icon">🔍</span>
+          <span class="action-text">Audit Log</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Accounts Overview -->
+    <div class="card">
+      <div class="card-header flex-between">
+        <span>💰 Accounts Overview</span>
+        <button class="btn btn-primary" (click)="navigateTo('/accounts')">View All</button>
+      </div>
+      <div *ngIf="accounts.length === 0" class="empty-state">
+        <p>No accounts found</p>
+      </div>
+      <table *ngIf="accounts.length > 0" class="table">
+        <thead>
+          <tr>
+            <th>Account</th>
+            <th>Type</th>
+            <th>Balance</th>
+            <th>Status</th>
+            <th *ngIf="isAdminOrManager()">Owner</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let account of accounts">
+            <td>
+              <strong>{{ getAccountTypeIcon(account.accountType) }} {{ account.accountNumber }}</strong>
+            </td>
+            <td>{{ account.accountType }}</td>
+            <td><strong>{{ formatCurrency(account.balance) }}</strong></td>
+            <td>
+              <span class="badge" [ngClass]="getStatusBadgeClass(account.status)">
+                {{ account.status }}
+              </span>
+            </td>
+            <td *ngIf="isAdminOrManager()">{{ account.ownerName }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="card">
+      <div class="card-header flex-between">
+        <span>📈 Recent Transactions</span>
+        <button class="btn btn-primary" (click)="navigateTo('/transactions')">View All</button>
+      </div>
+      <div *ngIf="recentTransactions.length === 0" class="empty-state">
+        <p>No recent transactions</p>
+      </div>
+      <table *ngIf="recentTransactions.length > 0" class="table">
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let transaction of recentTransactions">
+            <td>
+              <strong>{{ getTransactionIcon(transaction.type) }} {{ transaction.type }}</strong>
+            </td>
+            <td>{{ transaction.description }}</td>
+            <td>
+              <strong [class.text-success]="transaction.type === 'DEPOSIT'" 
+                      [class.text-danger]="transaction.type === 'WITHDRAWAL' || transaction.type === 'PAYMENT'">
+                {{ transaction.type === 'DEPOSIT' ? '+' : '-' }}{{ formatCurrency(transaction.amount) }}
+              </strong>
+            </td>
+            <td>
+              <span class="badge" [ngClass]="getStatusBadgeClass(transaction.status)">
+                {{ transaction.status }}
+              </span>
+            </td>
+            <td>{{ formatDate(transaction.timestamp) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Security Notice (for non-admin users) -->
+    <div *ngIf="!isAdminOrManager()" class="alert alert-info">
+      <strong>🔒 Security Notice:</strong>
+      All your transactions are encrypted and protected with enterprise-grade security. 
+      Your data is safe with us.
+    </div>
+
+    <!-- Admin Panel Link -->
+    <div *ngIf="isAdminOrManager()" class="alert alert-warning">
+      <strong>👨‍💼 Admin Panel:</strong>
+      You have elevated privileges. Access the <a routerLink="/audit" style="text-decoration: underline; cursor: pointer;">Audit Log</a> 
+      to view system activities.
+    </div>
+  </div>
+</div>
